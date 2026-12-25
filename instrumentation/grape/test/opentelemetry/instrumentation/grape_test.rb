@@ -523,13 +523,14 @@ describe OpenTelemetry::Instrumentation::Grape do
         end
 
         it 'creates a span' do
-          app.get request_path
+          app.get request_path, 'SERVER_PROTOCOL' => 'HTTP/1.1'
           _(exporter.finished_spans.first.attributes)
             .must_equal({
                           'http.request.method' => 'GET',
                           'server.address' => 'unknown',
                           'url.scheme' => 'http',
                           'url.path' => '/hello',
+                          'network.protocol.version' => '1.1',
                           'code.namespace' => 'BasicAPI',
                           'http.route' => '/hello',
                           'http.response.status_code' => 200

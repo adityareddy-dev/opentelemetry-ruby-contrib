@@ -314,6 +314,32 @@ describe 'OpenTelemetry::Instrumentation::Rack::Middlewares::Stable::EventHandle
       end
     end
 
+    describe 'network.protocol.version' do
+      describe 'given a request over HTTP/1.1' do
+        let(:headers) { Hash('SERVER_PROTOCOL' => 'HTTP/1.1') }
+
+        it 'sets network.protocol.version without the protocol name' do
+          _(rack_span.attributes['network.protocol.version']).must_equal '1.1'
+        end
+      end
+
+      describe 'given a request over HTTP/2' do
+        let(:headers) { Hash('SERVER_PROTOCOL' => 'HTTP/2') }
+
+        it 'sets network.protocol.version without the protocol name' do
+          _(rack_span.attributes['network.protocol.version']).must_equal '2'
+        end
+      end
+
+      describe 'given a server that does not report the protocol' do
+        let(:headers) { Hash('SERVER_PROTOCOL' => nil) }
+
+        it 'does not set network.protocol.version' do
+          _(rack_span.attributes).wont_include 'network.protocol.version'
+        end
+      end
+    end
+
     describe 'given request proxy headers' do
       let(:headers) { Hash('HTTP_X_REQUEST_START' => '1677723466') }
 
